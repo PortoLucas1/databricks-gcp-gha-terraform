@@ -114,4 +114,13 @@ resource "restful_resource" "workspace" {
 
   poll_create = local.workspace_poll_provisioning
   poll_delete = local.workspace_delete_poll
+
+  # Destroy order: Terraform destroys a resource before the ones it depends
+  # on. The workspace must be deleted (poll to 404) before its network
+  # configuration and PAS. Attach is PATCH-only, so without this there is no
+  # edge: the network could be deleted while the workspace still uses it.
+  depends_on = [
+    restful_resource.network,
+    databricks_mws_private_access_settings.this,
+  ]
 }

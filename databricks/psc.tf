@@ -92,6 +92,13 @@ resource "restful_resource" "workspace_psc" {
 
   poll_create = local.workspace_poll_provisioning
   poll_delete = local.workspace_delete_poll
+
+  # Destroy order: delete this workspace (poll to 404) before its network
+  # configuration (and so its endpoints) and the PAS. See rest.tf.
+  depends_on = [
+    restful_resource.network_psc,
+    databricks_mws_private_access_settings.this,
+  ]
 }
 
 # The automation principal as workspace admin, for workspace-level Terraform
